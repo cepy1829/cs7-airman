@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C3PYS08 AIRMAN Control Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #090d16;
+            color: #e2e8f0;
+            padding: 1rem;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111827;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #1f2937;
+            margin-bottom: 1.2rem;
+        }
+        .topbar h1 { font-size: 1.15rem; color: #38bdf8; }
+        .status-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        @media (min-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .stat-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            padding: 1rem;
+            border-radius: 12px;
+        }
+        .stat-label { font-size: 0.78rem; color: #9ca3af; }
+        .stat-value { font-size: 1.4rem; font-weight: 700; margin-top: 0.3rem; color: #f9fafb; }
+        .stat-sub { font-size: 0.72rem; color: #38bdf8; margin-top: 0.2rem; }
+        .panel {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .panel h2 { font-size: 0.95rem; margin-bottom: 1rem; color: #cbd5e1; }
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid #1f2937;
+        }
+        .service-item:last-child { border-bottom: none; }
+        .badge-on { color: #10b981; font-size: 0.8rem; font-weight: 600; }
+        .badge-off { color: #f43f5e; font-size: 0.8rem; font-weight: 600; }
+        .bar-group { margin-bottom: 0.8rem; }
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+            color: #9ca3af;
+        }
+        .bar-bg { background: #1f2937; height: 8px; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; background: #38bdf8; border-radius: 4px; }
+        .log-box {
+            background: #05080f;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #34d399;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+        .btn-refresh {
+            margin-top: 0.8rem;
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <h1>C3PYS08 AIRMAN Dashboard</h1>
+        <span class="status-pill">&bull; ONLINE :8888</span>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Web Port</div>
+            <div class="stat-value">8888</div>
+            <div class="stat-sub">Python HTTP</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Environment</div>
+            <div class="stat-value">Kali</div>
+            <div class="stat-sub">ARM64 Chroot</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Git Status</div>
+            <div class="stat-value">Ready</div>
+            <div class="stat-sub">v2.53.0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Uptime</div>
+            <div class="stat-value" id="uptime">00:01</div>
+            <div class="stat-sub">Sesi Aktif</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Penggunaan Resource (Simulasi)</h2>
+        <div class="bar-group">
+            <div class="bar-label"><span>CPU Load</span><span>34%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 34%;"></div></div>
+        </div>
+        <div class="bar-group">
+            <div class="bar-label"><span>Memory (RAM)</span><span>58%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 58%; background: #818cf8;"></div></div>
+        </div>
+        <div class="bar-group">
+            <div class="bar-label"><span>Storage Chroot</span><span>42%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 42%; background: #10b981;"></div></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Status Layanan</h2>
+        <div class="service-item">
+            <span>HTTP Web Server (8888)</span>
+            <span class="badge-on">AKTIF</span>
+        </div>
+        <div class="service-item">
+            <span>C3PYS08 AIRMAN Broadcast (8080)</span>
+            <span class="badge-on">AKTIF</span>
+        </div>
+        <div class="service-item">
+            <span>SSH Service</span>
+            <span class="badge-off">NONAKTIF</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Log Aktivitas</h2>
+        <div class="log-box" id="logBox">
+            [OK] Server berjalan di 0.0.0.0:8888<br>
+            [OK] Memuat antarmuka dashboard...<br>
+            [INFO] Siap menerima koneksi lokal.
+        </div>
+        <button class="btn-refresh" onclick="tambahLog()">Tambah Log Uji</button>
+    </div>
+
+    <script>
+        let detik = 0;
+        setInterval(() => {
+            detik++;
+            const m = String(Math.floor(detik / 60)).padStart(2, '0');
+            const s = String(detik % 60).padStart(2, '0');
+            document.getElementById('uptime').textContent = m + ':' + s;
+        }, 1000);
+
+        function tambahLog() {
+            const box = document.getElementById('logBox');
+            const waktu = new Date().toLocaleTimeString();
+            box.innerHTML += `<br>[${waktu}] Ping status: Semua sistem normal.`;
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>
